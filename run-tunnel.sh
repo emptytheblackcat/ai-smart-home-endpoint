@@ -7,7 +7,6 @@ LOG_FILE="/tmp/cloudflared-quick.log"
 
 cloudflared tunnel --url http://127.0.0.1:8000 >"$LOG_FILE" 2>&1 &
 TUNNEL_PID=$!
-trap 'kill "$TUNNEL_PID" 2>/dev/null || true' EXIT
 
 URL=""
 for _ in {1..30}; do
