@@ -1,26 +1,3 @@
-#!/usr/bin/env zsh
-set -euo pipefail
-
-LOG_FILE="/tmp/cloudflared-quick.log"
-: > "$LOG_FILE"
-
-cloudflared tunnel --url http://127.0.0.1:8000 >"$LOG_FILE" 2>&1 &
-TUNNEL_PID=$!
-trap 'kill "$TUNNEL_PID" 2>/dev/null || true' EXIT
-
-URL=""
-for _ in {1..30}; do
-  URL=$(grep -oE 'https://[-a-z0-9]+\.trycloudflare\.com' "$LOG_FILE" | head -n 1 || true)
-  [[ -n "$URL" ]] && break
-  sleep 1
-done
-
-[[ -n "$URL" ]] || { echo "No trycloudflare URL found"; exit 1; }
-echo "Tunnel URL: $URL"
-
-# Example: update a local clone of a small config repo/gist and push
-cd "$HOME/smart-home-endpoint"
-printf '{"api":"%s"}\n' "$URL" > endpoint.json
-git add endpoint.json
-git commit -m "chore: update quick tunnel url" --allow-empty
-git push
+{
+  "api": "https://example.trycloudflare.com"
+}
